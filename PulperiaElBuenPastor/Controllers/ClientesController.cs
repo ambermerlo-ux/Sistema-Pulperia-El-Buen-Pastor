@@ -36,6 +36,8 @@ namespace PulperiaElBuenPastor.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Nombre,Telefono")] Cliente cliente)
         {
+            cliente.Estado = true;
+
             if (ModelState.IsValid)
             {
                 _context.Add(cliente);
@@ -61,7 +63,7 @@ namespace PulperiaElBuenPastor.Controllers
         // POST: /Clientes/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("ClienteId,Nombre,Telefono")] Cliente cliente)
+        public async Task<IActionResult> Edit(int id, [Bind("ClienteId,Nombre,Telefono,Estado")] Cliente cliente)
         {
             if (id != cliente.ClienteId) return NotFound();
 
@@ -83,6 +85,28 @@ namespace PulperiaElBuenPastor.Controllers
             }
 
             return View(cliente);
+        }
+
+        // POST: /Clientes/ToggleEstado/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleEstado(int id)
+        {
+            var cliente = await _context.Clientes.FindAsync(id);
+            if (cliente == null)
+            {
+                TempData["Error"] = "El cliente no existe.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            cliente.Estado = !cliente.Estado;
+            await _context.SaveChangesAsync();
+
+            TempData["Ok"] = cliente.Estado
+                ? $"Cliente '{cliente.Nombre}' activado."
+                : $"Cliente '{cliente.Nombre}' desactivado.";
+
+            return RedirectToAction(nameof(Index));
         }
 
         // POST: /Clientes/Delete/5
