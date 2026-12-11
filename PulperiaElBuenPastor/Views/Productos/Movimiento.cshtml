@@ -1,0 +1,49 @@
+﻿@model PulperiaElBuenPastor.ViewModels.MovimientoViewModel
+
+@{
+    ViewData["Title"] = "Entradas y salidas";
+}
+
+<h2>Entradas y salidas de inventario</h2>
+
+<form asp-action="Movimiento" method="post" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="ProductoId" class="form-label"></label>
+        <select asp-for="ProductoId" asp-items="ViewBag.Productos" class="form-select">
+            <option value="0">-- Selecciona --</option>
+        </select>
+        <span asp-validation-for="ProductoId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Tipo" class="form-label">Tipo de movimiento</label>
+        <select asp-for="Tipo" class="form-select">
+            <option value="Entrada">Entrada (suma al stock)</option>
+            <option value="Salida">Salida (resta del stock)</option>
+        </select>
+        <span asp-validation-for="Tipo" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Cantidad" class="form-label"></label>
+        <input asp-for="Cantidad" type="number" step="1" min="1" value="" placeholder="0" class="form-control" />
+        <span asp-validation-for="Cantidad" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Motivo" class="form-label"></label>
+        <input asp-for="Motivo" class="form-control" placeholder="Ej: compra a proveedor, merma, producto dañado, consumo propio" />
+        <span asp-validation-for="Motivo" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Registrar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

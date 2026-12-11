@@ -1,0 +1,35 @@
+﻿@model IEnumerable<PulperiaElBuenPastor.Models.Categoria>
+
+@{
+    ViewData["Title"] = "Categorías";
+}
+
+<h2>Categorías</h2>
+
+<p><a asp-action="Create" class="btn btn-primary">Nueva categoría</a></p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Nombre</td>
+                <td>@item.Descripcion</td>
+                <td>@(item.Estado ? "Activa" : "Inactiva")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.CategoriaId" class="btn btn-sm btn-warning">Editar</a>
+                    <a asp-action="Details" asp-route-id="@item.CategoriaId" class="btn btn-sm btn-info">Detalle</a>
+                    <a asp-action="Delete" asp-route-id="@item.CategoriaId" class="btn btn-sm btn-danger">Desactivar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

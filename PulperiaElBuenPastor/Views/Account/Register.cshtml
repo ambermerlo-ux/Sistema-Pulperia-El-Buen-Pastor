@@ -1,0 +1,63 @@
+﻿@using PulperiaElBuenPastor.Models
+
+@{
+    ViewData["Title"] = "Crear usuario";
+    var roles = ViewBag.Roles as List<Role> ?? new List<Role>();
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="mb-3">
+                <h2 class="fw-bold mb-0">Crear nuevo usuario</h2>
+                <small class="text-muted">Completa tus datos y elige tu contraseña para ingresar</small>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body p-4">
+                    <form asp-action="Register" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nombre completo</label>
+                            <input type="text" name="nombre" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Usuario (para iniciar sesión)</label>
+                            <input type="text" name="usuario" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Rol</label>
+                            <select name="rolId" class="form-select" required>
+                                <option value="">-- Selecciona un rol --</option>
+                                @foreach (var r in roles)
+                                {
+                                    <option value="@r.RoleId">@r.Nombre</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Crea tu contraseña</label>
+                            <input type="password" name="password" class="form-control" minlength="4" required />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Confirmar contraseña</label>
+                            <input type="password" name="confirmarPassword" class="form-control" minlength="4" required />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary fw-semibold">Guardar usuario y contraseña</button>
+                            <a asp-action="Login" class="btn btn-outline-secondary">Volver a iniciar sesión</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

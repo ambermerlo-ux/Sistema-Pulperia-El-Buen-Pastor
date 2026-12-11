@@ -1,0 +1,88 @@
+﻿@model PulperiaElBuenPastor.Models.Producto
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Nuevo producto";
+    var categorias = ViewBag.CategoriaId as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="fw-bold mb-0">Nuevo producto</h2>
+                    <small class="text-muted">La existencia inicia en 0 y se actualiza mediante entradas o ventas</small>
+                </div>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Volver al inventario</a>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="Codigo" class="form-label fw-semibold">Código</label>
+                                <input asp-for="Codigo" class="form-control" placeholder="Ej. PROD-001" />
+                                <span asp-validation-for="Codigo" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label asp-for="Nombre" class="form-label fw-semibold">Nombre del producto</label>
+                                <input asp-for="Nombre" class="form-control" placeholder="Ej. Azúcar blanca 1 lb" />
+                                <span asp-validation-for="Nombre" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="CategoriaId" class="form-label fw-semibold">Categoría</label>
+                                <select asp-for="CategoriaId" asp-items="categorias" class="form-select">
+                                    <option value="">-- Selecciona categoría --</option>
+                                </select>
+                                <span asp-validation-for="CategoriaId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Unidad" class="form-label fw-semibold">Unidad de medida</label>
+                                <input asp-for="Unidad" class="form-control" placeholder="Ej. Unidad, Libra, Bolsa, Botella" />
+                                <span asp-validation-for="Unidad" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Costo" class="form-label fw-semibold">Costo (L)</label>
+                                <input asp-for="Costo" type="number" step="0.01" min="0" class="form-control" />
+                                <span asp-validation-for="Costo" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Precio" class="form-label fw-semibold">Precio de venta (L)</label>
+                                <input asp-for="Precio" type="number" step="0.01" min="0" class="form-control" />
+                                <span asp-validation-for="Precio" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="StockMinimo" class="form-label fw-semibold">Stock mínimo</label>
+                                <input asp-for="StockMinimo" type="number" step="0.01" min="0" class="form-control" />
+                                <span asp-validation-for="StockMinimo" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-success px-4 fw-semibold">Guardar producto</button>
+                            <a asp-action="Index" class="btn btn-secondary px-4">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

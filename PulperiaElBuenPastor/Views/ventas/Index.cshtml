@@ -1,0 +1,76 @@
+﻿@model IEnumerable<PulperiaElBuenPastor.Models.Venta>
+
+@{
+    ViewData["Title"] = "Ventas";
+}
+
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Ventas Realizadas</h2>
+            <small class="text-muted">Historial de ventas al contado y al fiado</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Fiados" asp-action="Index" class="btn btn-outline-warning text-dark btn-sm fw-semibold">Ver Fiados</a>
+            <a asp-action="Create" class="btn btn-primary btn-sm px-3 fw-semibold">+ Nueva Venta</a>
+        </div>
+    </div>
+
+    @if (TempData["Ok"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show py-2" role="alert">
+            @TempData["Ok"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th># Venta</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Modalidad</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-end">Saldo Pendiente</th>
+                            <th>Usuario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">No hay ventas registradas todavía.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var v in Model)
+                            {
+                                var esFiado = string.Equals(v.ModalidadPago, "Fiado", StringComparison.OrdinalIgnoreCase);
+                                <tr>
+                                    <td><strong>#@v.VentaId</strong></td>
+                                    <td>@v.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="fw-semibold">@(v.Cliente?.Nombre ?? "Consumidor final")</td>
+                                    <td>
+                                        <span class="badge @(esFiado ? "bg-warning-subtle text-warning" : "bg-success-subtle text-success")">
+                                            @v.ModalidadPago
+                                        </span>
+                                    </td>
+                                    <td class="text-end fw-semibold">L @v.Total.ToString("N2")</td>
+                                    <td class="text-end @(v.SaldoPendiente > 0 ? "text-danger fw-bold" : "text-muted")">
+                                        L @v.SaldoPendiente.ToString("N2")
+                                    </td>
+                                    <td>@(v.Usuario?.Nombre ?? "N/D")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

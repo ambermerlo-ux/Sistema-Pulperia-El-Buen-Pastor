@@ -1,0 +1,226 @@
+﻿@model PulperiaElBuenPastor.Services.RegistrarVentaRequest
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Nueva venta";
+    var clientesList = ViewBag.ClientesList as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+    var productosJson = ViewBag.ProductosJson as string ?? "[]";
+}
+
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Nueva Venta</h2>
+            <small class="text-muted">Registra ventas al contado o al fiado descontando existencias automáticamente</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Ver historial de ventas</a>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+    <form asp-action="Create" method="post" id="formVenta">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 fw-bold">Detalle de Productos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2 align-items-end mb-3">
+                            <div class="col-md-7">
+                                <label class="form-label fw-semibold small">Producto</label>
+                                <select id="selProducto" class="form-select">
+                                    <option value="">-- Selecciona un producto --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Cantidad</label>
+                                <input type="number" id="txtCantidad" step="1" min="1" value="1" class="form-control" />
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" id="btnAgregar" class="btn btn-primary w-100 fw-semibold">+ Agregar</button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="tablaDetalleVenta">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th class="text-end">Precio (L)</th>
+                                        <th class="text-end">Cantidad</th>
+                                        <th class="text-end">Subtotal (L)</th>
+                                        <th class="text-end">Quitar</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">Agrega productos para armar la venta.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 fw-bold">Datos de Cobro</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="ModalidadPago" class="form-label fw-semibold small">Modalidad de pago</label>
+                            <select asp-for="ModalidadPago" id="ModalidadPago" class="form-select">
+                                <option value="Contado">Contado</option>
+                                <option value="Fiado">Fiado</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ClienteId" class="form-label fw-semibold small">Cliente</label>
+                            <select asp-for="ClienteId" id="ClienteId" asp-items="clientesList" class="form-select">
+                                <option value="">-- Consumidor final / Sin cliente --</option>
+                            </select>
+                            <small class="text-muted">Requerido si la venta es al fiado.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Descuento" class="form-label fw-semibold small">Descuento (L)</label>
+                            <input asp-for="Descuento" id="Descuento" type="number" step="1" min="0" class="form-control" />
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted small">Subtotal:</span>
+                            <span class="fw-semibold" id="lblSubtotal">L 0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-bold fs-5">Total a pagar:</span>
+                            <span class="fw-bold fs-4 text-primary" id="lblTotal">L 0.00</span>
+                        </div>
+
+                        <div id="camposHiddenDetalle"></div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg fw-semibold">Confirmar Venta</button>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    (function () {
+        var productos = @Html.Raw(productosJson);
+        var items = [];
+
+        var selProd = document.getElementById("selProducto");
+        var txtCant = document.getElementById("txtCantidad");
+        var btnAdd = document.getElementById("btnAgregar");
+        var txtDesc = document.getElementById("Descuento");
+        var tbody = document.querySelector("#tablaDetalleVenta tbody");
+        var lblSubtotal = document.getElementById("lblSubtotal");
+        var lblTotal = document.getElementById("lblTotal");
+        var hiddenBox = document.getElementById("camposHiddenDetalle");
+
+        if (selProd && Array.isArray(productos)) {
+            for (var k = 0; k < productos.length; k++) {
+                var p = productos[k];
+                var opt = document.createElement("option");
+                opt.value = p.ProductoId;
+                opt.textContent = (p.Codigo ? p.Codigo + " - " : "") + p.Nombre + " (Stock: " + p.Existencia + " · L " + Number(p.Precio).toFixed(2) + ")";
+                opt.setAttribute("data-nombre", p.Nombre);
+                opt.setAttribute("data-precio", p.Precio);
+                opt.setAttribute("data-stock", p.Existencia);
+                selProd.appendChild(opt);
+            }
+        }
+
+        function render() {
+            if (!tbody || !hiddenBox || !lblSubtotal || !lblTotal) return;
+
+            tbody.innerHTML = "";
+            hiddenBox.innerHTML = "";
+
+            if (items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Agrega productos para armar la venta.</td></tr>';
+                lblSubtotal.textContent = "L 0.00";
+                lblTotal.textContent = "L 0.00";
+                return;
+            }
+
+            var subtotal = 0;
+            for (var i = 0; i < items.length; i++) {
+                var it = items[i];
+                var sub = it.precio * it.cantidad;
+                subtotal += sub;
+
+                var tr = document.createElement("tr");
+                tr.innerHTML =
+                    '<td class="fw-semibold">' + it.nombre + '</td>' +
+                    '<td class="text-end">L ' + it.precio.toFixed(2) + '</td>' +
+                    '<td class="text-end">' + it.cantidad + '</td>' +
+                    '<td class="text-end fw-semibold">L ' + sub.toFixed(2) + '</td>' +
+                    '<td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm btn-quitar" data-idx="' + i + '">×</button></td>';
+                tbody.appendChild(tr);
+
+                hiddenBox.innerHTML +=
+                    '<input type="hidden" name="Items[' + i + '].ProductoId" value="' + it.productoId + '" />' +
+                    '<input type="hidden" name="Items[' + i + '].Cantidad" value="' + it.cantidad + '" />';
+            }
+
+            var desc = parseFloat(txtDesc && txtDesc.value ? txtDesc.value : "0") || 0;
+            var total = Math.max(0, subtotal - desc);
+
+            lblSubtotal.textContent = "L " + subtotal.toFixed(2);
+            lblTotal.textContent = "L " + total.toFixed(2);
+
+            var btns = tbody.querySelectorAll("button.btn-quitar");
+            for (var j = 0; j < btns.length; j++) {
+                btns[j].addEventListener("click", function () {
+                    var idx = parseInt(this.getAttribute("data-idx") || "-1", 10);
+                    if (idx >= 0) {
+                        items.splice(idx, 1);
+                        render();
+                    }
+                });
+            }
+        }
+
+        if (btnAdd && selProd && txtCant) {
+            btnAdd.addEventListener("click", function () {
+                if (!selProd.value) return;
+                var opt = selProd.options[selProd.selectedIndex];
+                if (!opt) return;
+
+                var prodId = parseInt(selProd.value, 10);
+                var nombre = opt.getAttribute("data-nombre") || opt.text;
+                var precio = parseFloat(opt.getAttribute("data-precio") || "0");
+                var stock = parseFloat(opt.getAttribute("data-stock") || "0");
+                var cant = parseInt(txtCant.value || "0", 10);
+
+                if (isNaN(cant) || cant <= 0) return;
+                if (cant > stock) {
+                    alert("La cantidad supera la existencia disponible (" + stock + ").");
+                    return;
+                }
+
+                items.push({ productoId: prodId, nombre: nombre, precio: precio, cantidad: cant });
+                txtCant.value = "1";
+                render();
+            });
+        }
+
+        if (txtDesc) {
+            txtDesc.addEventListener("input", render);
+        }
+    })();
+</script>

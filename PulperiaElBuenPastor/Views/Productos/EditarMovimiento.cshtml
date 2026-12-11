@@ -1,0 +1,54 @@
+﻿@model PulperiaElBuenPastor.Models.MovimientosInventario
+@{
+    ViewData["Title"] = "Editar Movimiento";
+}
+
+<div class="container py-3" style="max-width: 680px;">
+    <h2 class="fw-bold mb-3">Editar Entrada / Salida</h2>
+
+    <form asp-action="EditarMovimiento" asp-route-id="@Model.MovimientoId" method="post" class="card shadow-sm border-0 p-4">
+        @Html.AntiForgeryToken()
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Producto</label>
+                <select name="ProductoId" asp-items="ViewBag.Productos" class="form-select" required></select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Tipo</label>
+                <select name="TipoMovimiento" class="form-select">
+                    @if (Model.TipoMovimiento == "Entrada")
+                    {
+                        <option value="Entrada" selected>Entrada (+)</option>
+                        <option value="Salida">Salida (-)</option>
+                    }
+                    else
+                    {
+                        <option value="Entrada">Entrada (+)</option>
+                        <option value="Salida" selected>Salida (-)</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Cantidad</label>
+                <input type="number" name="Cantidad" min="1" step="1" value="@((int)Model.Cantidad)" class="form-control" required />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Unidad</label>
+                <input type="text" name="Unidad" value="@(Model.Producto?.Unidad ?? "Und")" class="form-control" required />
+            </div>
+
+            <div class="col-md-8">
+                <label class="form-label fw-semibold">Motivo</label>
+                <input type="text" name="Motivo" value="@Model.Motivo" class="form-control" />
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-success">Guardar</button>
+            <a asp-action="Movimiento" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>

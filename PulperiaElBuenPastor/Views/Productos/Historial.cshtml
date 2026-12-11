@@ -1,0 +1,77 @@
+﻿@model IEnumerable<PulperiaElBuenPastor.Models.MovimientosInventario>
+
+@{
+    ViewData["Title"] = "Historial de movimientos";
+    var productoNombre = ViewData["Producto"] as string;
+}
+
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Historial de Movimientos</h2>
+            <small class="text-muted">
+                @(string.IsNullOrWhiteSpace(productoNombre)
+                    ? "Últimos movimientos de entrada y salida de inventario"
+                    : $"Movimientos filtrados para: {productoNombre}")
+            </small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Movimiento" class="btn btn-warning text-dark btn-sm fw-semibold">+ Nuevo Movimiento</a>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Volver a Inventario</a>
+        </div>
+    </div>
+
+    @if (TempData["Ok"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show py-2" role="alert">
+            @TempData["Ok"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Producto</th>
+                            <th>Tipo</th>
+                            <th class="text-end">Cantidad</th>
+                            <th>Motivo</th>
+                            <th>Usuario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No hay movimientos registrados.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var m in Model)
+                            {
+                                var esEntrada = string.Equals(m.TipoMovimiento, "Entrada", StringComparison.OrdinalIgnoreCase);
+                                <tr>
+                                    <td>@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="fw-semibold">@(m.Producto?.Nombre ?? "Producto")</td>
+                                    <td>
+                                        <span class="badge @(esEntrada ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger")">
+                                            @m.TipoMovimiento
+                                        </span>
+                                    </td>
+                                    <td class="text-end fw-semibold">@m.Cantidad.ToString("0.##")</td>
+                                    <td>@m.Motivo</td>
+                                    <td>@(m.Usuario?.Nombre ?? "Usuario")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,125 @@
+﻿@model IEnumerable<PulperiaElBuenPastor.Models.Producto>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Inventario";
+    var buscar = ViewData["Buscar"] as string ?? string.Empty;
+    var soloBajos = ViewData["SoloBajos"] is bool b && b;
+    var categorias = ViewBag.Categorias as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+}
+
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Inventario y Catálogo</h2>
+            <small class="text-muted">Consulta existencias, alertas de stock mínimo y movimientos</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Movimiento" class="btn btn-warning text-dark btn-sm fw-semibold">+ Entrada / Salida</a>
+            <a asp-action="Historial" class="btn btn-outline-dark btn-sm">Historial</a>
+            @if (User.IsInRole("Administrador"))
+            {
+                <a asp-action="Create" class="btn btn-success btn-sm fw-semibold">+ Nuevo Producto</a>
+            }
+        </div>
+    </div>
+
+    @if (TempData["Ok"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show py-2" role="alert">
+            @TempData["Ok"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Buscar código o nombre</label>
+                    <input type="text" name="buscar" value="@buscar" class="form-control" placeholder="Ej. ARZ-01 o Arroz" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Categoría</label>
+                    <select name="categoriaId" asp-items="categorias" class="form-select">
+                        <option value="">-- Todas las categorías --</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="soloBajos" value="true" id="soloBajos" checked="@soloBajos" />
+                        <label class="form-check-label small fw-semibold" for="soloBajos">Solo stock bajo</label>
+                    </div>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">Productos (@Model.Count())</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th class="text-end">Existencia</th>
+                            <th class="text-end">Mínimo</th>
+                            <th class="text-end">Precio</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">No se encontraron productos con los filtros actuales.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var p in Model)
+                            {
+                                var bajo = p.Existencia <= p.StockMinimo;
+                                <tr>
+                                    <td class="text-muted">@p.Codigo</td>
+                                    <td class="fw-semibold">@p.Nombre</td>
+                                    <td><span class="badge bg-light text-dark border">@(p.Categoria?.Nombre ?? "General")</span></td>
+                                    <td class="text-end">
+                                        <span class="badge @(bajo ? "bg-danger-subtle text-danger" : "bg-success-subtle text-success")">
+                                            @p.Existencia.ToString("0.##") @(p.Unidad ?? "Und")
+                                        </span>
+                                    </td>
+                                    <td class="text-end text-muted">@p.StockMinimo.ToString("0.##")</td>
+                                    <td class="text-end fw-semibold">L @p.Precio.ToString("N2")</td>
+                                    <td>
+                                        <span class="badge @(p.Estado ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary")">
+                                            @(p.Estado ? "Activo" : "Inactivo")
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-action="Movimiento" asp-route-productoId="@p.ProductoId" class="btn btn-outline-warning btn-sm text-dark">Mov.</a>
+                                        <a asp-action="Historial" asp-route-productoId="@p.ProductoId" class="btn btn-outline-secondary btn-sm">Hist.</a>
+                                        @if (User.IsInRole("Administrador"))
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@p.ProductoId" class="btn btn-outline-primary btn-sm">Editar</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

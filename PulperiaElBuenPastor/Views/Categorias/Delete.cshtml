@@ -1,0 +1,14 @@
+﻿@model PulperiaElBuenPastor.Models.Categoria
+
+@{
+    ViewData["Title"] = "Desactivar categoría";
+}
+
+<h2>Desactivar categoría</h2>
+<p>¿Seguro que quieres desactivar la categoría <strong>@Model.Nombre</strong>?</p>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="CategoriaId" name="id" />
+    <button type="submit" class="btn btn-danger">Sí, desactivar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
