@@ -1,39 +1,32 @@
-# Entrega individual – Sprint 1
-## Claudia Alvarado – Gestión de usuarios y pruebas
-Proyecto: Sistema de Gestión y Control para la Pulpería El Buen Pastor.
+# Pulpería El Buen Pastor — Sistema de Información Web
 
-### Contenido
-- `GestionUsuarios/`: módulo C# WinForms para listar, registrar, editar y activar/desactivar usuarios.
-- `GestionUsuarios/Usuario.cs`: modelo de usuario.
-- `GestionUsuarios/UsuarioRepository.cs`: operaciones SQL Server mediante ADO.NET.
-- `GestionUsuarios/PasswordHasher.cs`: hash PBKDF2 para no guardar contraseñas en texto plano.
-- `GestionUsuarios/Permisos.cs`: verificación sencilla de permisos por rol.
-- `GestionUsuarios/FormGestionUsuarios.cs`: formulario funcional construido por código.
-- `GestionUsuarios/Program.cs` y `.csproj`: proyecto de demostración ejecutable.
-- `sql/`: estructura mínima compatible de tablas `Roles` y `Usuarios`.
-- `documentacion/`: casos de prueba y plantilla para registrar resultados reales.
+Sistema web desarrollado en **ASP.NET Core MVC** con **Entity Framework Core** y **SQL Server**, desplegado mediante contenedor **Docker** en **Render** para la gestión operativa de la Pulpería El Buen Pastor.
 
-### Requisitos
-- Windows 10/11
-- Visual Studio 2022
-- .NET 8 SDK
-- SQL Server Express o SQL Server
-- Base de datos del proyecto
+## URL en Producción
+- **Aplicación web:** https://sistema-pulperia-el-buen-pastor.onrender.com
 
-### Cómo ejecutar la demostración
-1. Abrir `GestionUsuarios/GestionUsuarios.csproj` en Visual Studio.
-2. Revisar `GestionUsuarios/UsuarioRepository.cs` y cambiar `ConnectionString` por el servidor y base de datos usados por el equipo.
-3. Ejecutar primero `sql/01_tablas_compatibles.sql` solamente si el equipo aún no creó las tablas equivalentes. Si Amber ya creó `Roles` y `Usuarios`, NO ejecutar este script; comparar nombres y adaptar el repositorio a su esquema.
-4. Ejecutar con F5. El formulario permite crear, editar, buscar y cambiar el estado de usuarios.
+## Módulos Principales
+- **Panel (Dashboard):** Indicadores clave (ventas del día, unidades de entrada/salida y saldo fiado pendiente) y accesos directos.
+- **Ventas:** Registro de ventas al contado y al fiado con cálculo de totales, descuentos, validación de existencias y descuento automático de inventario.
+- **Inventario y Catálogo:** Gestión de productos y categorías, filtros por código/nombre/categoría y alerta de stock mínimo.
+- **Entradas y Salidas de Inventario:** Registro de movimientos de entrada, ajustes y salidas con motivo y trazabilidad.
+- **Clientes y Fiados y Abonos:** Registro y control de estado de clientes, seguimiento de saldos pendientes y registro de abonos.
+- **Reportes:** Consultas filtrables de ventas e inventario con opción de impresión / exportación a PDF.
+- **Usuarios y Roles:** Control de acceso por rol (`Administrador` y `Vendedor / Cajero`).
 
-### Integración con el proyecto del equipo
-El repositorio de equipo es:
-https://github.com/ambermerlo-ux/Sistema-Pulperia-El-Buen-Pastor
+## Stack Tecnológico
+- **Backend:** C#, ASP.NET Core MVC, Entity Framework Core
+- **Frontend:** Razor Views (`.cshtml`), HTML5, CSS3, Bootstrap, JavaScript
+- **Base de Datos:** Microsoft SQL Server
+- **Despliegue:** Docker + Render
 
-Copiar la carpeta `GestionUsuarios` y la carpeta `documentacion` dentro del repositorio, conservando la estructura acordada por el equipo. No reemplazar archivos de otros integrantes.
+## Flujo de Trabajo en GitHub
+- `main`: Rama estable y desplegada en producción (`sprint-5` a `sprint-8`).
+- `develop`: Rama de integración de funcionalidades.
+- `dev/nombre-apellido`: Ramas individuales de trabajo fusionadas mediante Pull Request.
 
-### Importante antes de entregar
-- La cadena de conexión es un ejemplo local y debe ajustarse.
-- El script SQL es una estructura de compatibilidad; debe coincidir con el esquema definitivo de Amber.
-- Los casos de prueba están preparados, pero deben ejecutarse contra la base real y completar el resultado observado. No marcar pruebas como aprobadas sin ejecutarlas.
-- La autorización de acciones debe integrarse con el usuario autenticado por el módulo de inicio de sesión del equipo.
+## Seguridad y Configuración
+Las cadenas de conexión y credenciales sensibles no se almacenan en el repositorio; se configuran mediante variables de entorno en el servidor (por ejemplo, `ConnectionStrings__DefaultConnection` y `ASPNETCORE_ENVIRONMENT=Production`).
+
+## Autora
+- **Melany Kristel Bueso Gálvez** — Ingeniería en Infotecnología (UJCV)
